@@ -6,51 +6,36 @@ Tus postulaciones laborales en un mapa del mundo que se enciende a medida que te
 - Mapa de puntos: cuantas más postulaciones tiene un país, más brilla. Tocalo para filtrar.
 - Cada postulación guarda el link de la oferta, empresa, puesto, lugar, modalidad, zona horaria (UTC), sueldo, contacto, notas y la carta de presentación (texto o archivo).
 - Seguimiento manual: cambios de estado con fecha y nota, y próximos pasos.
-- Sin login ni base de datos: todo queda en `data/`, en tu computadora.
+- Sin cuentas propias ni base de datos: tus postulaciones se guardan en un repo privado tuyo.
 
 ## Usarla
 
-Necesitás [Node.js](https://nodejs.org) 22.18 o superior.
+Al abrir la página ves una demo con datos ficticios. Para usarla con los tuyos, tocá **Usar con mis datos** y seguí los pasos:
+
+1. Creá un repo **privado** en GitHub, por ejemplo `applymatic-data`.
+2. Creá una [clave de acceso](https://github.com/settings/personal-access-tokens/new?name=Applymatic&expires_in=365&contents=write) que solo tenga permiso "Contents: Read and write" sobre ese repo.
+3. Pegá la clave en la página. Repetilo en cada dispositivo.
+
+La página se comunica directo con GitHub: ni la clave ni los datos pasan por otro servidor. La clave queda guardada en el navegador, así que no la conectes en dispositivos ajenos. Podés anularla cuando quieras desde GitHub.
+
+## Con un agente de IA
+
+Dale acceso a tu repo de datos. Al conectarlo por primera vez, la página agrega ahí un `AGENTS.md` con las instrucciones para el agente. Lo que cargue aparece en la página en menos de un minuto.
+
+## Tener tu propia copia
+
+Hacé un fork e importalo en [Vercel](https://vercel.com/new). No hay que configurar nada: `vercel.json` ya trae lo necesario. También podés compilarla con `npm run build` y subir `dist/` a cualquier hosting de sitios estáticos.
+
+## Usarla sin GitHub
+
+Con [Node.js](https://nodejs.org) 22.18 o superior, los datos quedan en la carpeta `data/` de tu computadora:
 
 ```sh
 npm install
 npm start
 ```
 
-Abrí http://localhost:4180.
-
-### Desde el celular
-
-```sh
-npm run start:lan
-```
-
-La terminal muestra la dirección para abrir en el celular, conectado a la misma red wifi. Como no hay login, cualquiera en esa red puede ver y cambiar tus datos: usalo solo en una red de confianza.
-
-## Con un agente de IA
-
-Abrí esta carpeta con tu agente (Claude Code u otro) y pedile, por ejemplo: "registrá esta postulación: <link>". Las instrucciones para el agente están en [AGENTS.md](AGENTS.md). Si la página está abierta, los cambios aparecen solos en unos segundos.
-
-## Tus datos
-
-| Archivo | Contenido |
-|---|---|
-| `data/applications.json` | Todas las postulaciones |
-| `data/cover-letters/` | Cartas adjuntas |
-
-Git ignora la carpeta `data/`, así que no se sube a GitHub. Hacé una copia de seguridad de vez en cuando.
-
-## Publicarla
-
-El sitio publicado es una copia **en modo lectura**: muestra los datos que había al compilarlo.
-
-```sh
-npm run build:public
-```
-
-Subí la carpeta `dist/` a cualquier hosting de sitios estáticos.
-
-**Atención:** `build:public` incluye todas tus postulaciones, con notas, contactos, sueldos y cartas. Cualquiera que tenga la dirección puede verlas. `npm run build` compila la página sin tus datos.
+Abrí http://localhost:4180. Con `npm run start:lan` también la abrís desde el celular en la misma red wifi, pero cualquiera en esa red puede ver y cambiar tus datos. Git ignora `data/`; hacé una copia de seguridad de vez en cuando.
 
 ## Desarrollo
 

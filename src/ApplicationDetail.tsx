@@ -8,13 +8,13 @@ import { MODE_LABEL, STATUS_LABEL, STATUSES, type Application, type Status } fro
 
 interface Props {
   application: Application
-  readOnly: boolean
+  keepsHistory: boolean
   onClose(): void
   onEdit(): void
   onChanged(): Promise<void>
 }
 
-export function ApplicationDetail({ application: a, readOnly, onClose, onEdit, onChanged }: Props) {
+export function ApplicationDetail({ application: a, keepsHistory, onClose, onEdit, onChanged }: Props) {
   const [status, setStatus] = useState<Status>(a.status)
   const [date, setDate] = useState(isoDay(new Date()))
   const [note, setNote] = useState('')
@@ -66,27 +66,20 @@ export function ApplicationDetail({ application: a, readOnly, onClose, onEdit, o
 
       <h3>Carta de presentación</h3>
       {a.coverLetter && <details><summary>Leer la carta enviada</summary><p className="prose">{a.coverLetter}</p></details>}
-      {a.coverLetterFile && <p><a href={api.letterUrl(a.coverLetterFile, readOnly)} target="_blank" rel="noreferrer">Abrir el archivo adjunto</a></p>}
+      {a.coverLetterFile && <button type="button" disabled={busy} onClick={() => run(() => api.downloadLetter(a))}>Descargar la carta adjunta</button>}
       {!a.coverLetter && !a.coverLetterFile && <p className="muted">No hay ninguna carta registrada.</p>}
 
       {a.notes && <><h3>Notas</h3><p className="prose">{a.notes}</p></>}
 
-      {readOnly
-        ? a.nextStepDate && <><h3>Próximo paso</h3><p>{longDate(a.nextStepDate)}{a.nextStep && `: ${a.nextStep}`}</p></>
-        : (
-          <>
-            <h3>Próximo paso</h3>
-            <form className="inline" onSubmit={plan}>
-              <label>Qué<input value={nextStep} onChange={(e) => setNextStep(e.target.value)} placeholder="Escribir para preguntar novedades" /></label>
-              <label>Cuándo<input type="date" value={nextStepDate} onChange={(e) => setNextStepDate(e.target.value)} /></label>
-              <button disabled={busy}>Guardar próximo paso</button>
-            </form>
-          </>
-        )}
+      <h3>Próximo paso</h3>
+      <form className="inline" onSubmit={plan}>
+        <label>Qué<input value={nextStep} onChange={(e) => setNextStep(e.target.value)} placeholder="Escribir para preguntar novedades" /></label>
+        <label>Cuándo<input type="date" value={nextStepDate} onChange={(e) => setNextStepDate(e.target.value)} /></label>
+        <button disabled={busy}>Guardar próximo paso</button>
+      </form>
 
       <h3>Seguimiento</h3>
-      {!readOnly && (
-        <form className="inline" onSubmit={track}>
+      <form className="inline" onSubmit={track}>
           <label>Estado
             <select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
               {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
@@ -95,8 +88,7 @@ export function ApplicationDetail({ application: a, readOnly, onClose, onEdit, o
           <label>Fecha<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <label className="wide">Nota<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Me escribieron para coordinar una llamada" /></label>
           <button disabled={busy}>Registrar novedad</button>
-        </form>
-      )}
+      </form>
       {error && <p className="error" role="alert">{error}</p>}
       <ol className="timeline">
         {history.map((h) => (
@@ -104,16 +96,14 @@ export function ApplicationDetail({ application: a, readOnly, onClose, onEdit, o
         ))}
       </ol>
 
-      {!readOnly && (
-        <footer>
+      <footer>
           {confirming
-            ? <><span>¿Eliminar esta postulación y su carta? No se puede deshacer.</span>
+            ? <><span>¿Eliminar esta postulación y su carta? {keepsHistory ? 'Van a seguir en el historial de tu repo.' : 'No se puede deshacer.'}</span>
                 <button type="button" className="quiet" onClick={() => setConfirming(false)}>Cancelar</button>
                 <button type="button" className="danger" disabled={busy} onClick={() => run(() => api.remove(a.id), onClose)}>Eliminar</button></>
             : <><button type="button" className="quiet" onClick={() => setConfirming(true)}>Eliminar</button>
                 <button type="button" onClick={onEdit}>Editar datos</button></>}
-        </footer>
-      )}
+      </footer>
     </Dialog>
   )
 }

@@ -8,7 +8,8 @@ import path from 'node:path'
 import { after, before, beforeEach, test } from 'node:test'
 import { promisify } from 'node:util'
 import { handleApi } from '../server/api.mjs'
-import { create, readStore, remove, saveLetter, today, update } from '../server/store.mjs'
+import { create, readStore, remove, saveLetter, update } from '../server/store.mjs'
+import { today } from '../shared/model.mjs'
 
 const root = await mkdtemp(path.join(tmpdir(), 'applymatic-'))
 let n = 0

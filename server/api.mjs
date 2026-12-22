@@ -2,9 +2,8 @@
 import { readFile } from 'node:fs/promises'
 import { isIP } from 'node:net'
 import path from 'node:path'
-import { create, lettersDir, LETTER_TYPES, readStore, remove, saveLetter, StoreError, update } from './store.mjs'
-
-const MAX_BODY = 10 * 1024 * 1024
+import { LETTER_TYPES, MAX_LETTER, StoreError } from '../shared/model.mjs'
+import { create, lettersDir, readStore, remove, saveLetter, update } from './store.mjs'
 
 function send(res, status, body) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
@@ -16,7 +15,7 @@ async function readBody(req) {
   let size = 0
   for await (const chunk of req) {
     size += chunk.length
-    if (size > MAX_BODY) throw new StoreError('El archivo supera los 10 MB', 413)
+    if (size > MAX_LETTER) throw new StoreError('El archivo supera los 10 MB', 413)
     chunks.push(chunk)
   }
   return Buffer.concat(chunks)

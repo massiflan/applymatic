@@ -10,7 +10,6 @@
     "dev": "vite",
     "dev:lan": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "build:public": "tsc --noEmit && vite build --mode public",
     "start": "npm run build && node server/index.mjs",
     "start:lan": "npm run build && node server/index.mjs --lan",
     "app": "node scripts/app.mjs",

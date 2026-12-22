@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApplicationDetail } from './ApplicationDetail.tsx'
 import { ApplicationForm } from './ApplicationForm.tsx'
-import { load, type Store } from './api.ts'
+import { disconnect, load, type Store } from './api.ts'
+import { ConnectDialog } from './ConnectDialog.tsx'
 import { DailyChart, StatusChart } from './Charts.tsx'
 import { shortDate } from './format.ts'
 import { getMetrics, isoDay, isSent } from './metrics.ts'
@@ -19,7 +20,7 @@ export function App() {
   const [status, setStatus] = useState('')
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
-  const [form, setForm] = useState<'new' | 'edit' | null>(null)
+  const [form, setForm] = useState<'new' | 'edit' | 'connect' | null>(null)
 
   const refresh = useCallback(async () => {
     try {
@@ -31,17 +32,18 @@ export function App() {
     }
     setNow(new Date())
   }, [])
+  const source = store?.source
   // Así aparece solo lo que cargue un agente mientras la página está abierta.
   useEffect(() => {
     refresh()
     const tick = () => document.visibilityState === 'visible' && refresh()
-    const timer = setInterval(tick, 10_000)
+    const timer = setInterval(tick, source === 'github' ? 30_000 : 10_000)
     document.addEventListener('visibilitychange', tick)
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [refresh])
+  }, [refresh, source])
 
   const applications = useMemo(() => store?.applications ?? [], [store])
   const day = isoDay(now)
@@ -59,10 +61,20 @@ export function App() {
   }, [applications, country, status, query])
   const toggleCountry = useCallback((code: string) => setCountry((c) => (c === code ? null : code)), [])
   const open = applications.find((a) => a.id === openId)
-  const readOnly = store?.readOnly ?? true
   const countries = [...m.byCountry].sort((a, b) => b[1] - a[1] || countryName(a[0]).localeCompare(countryName(b[0]), 'es'))
 
-  if (!store) return <main><p className="loading" role="status">{error || 'Cargando tus postulaciones…'}</p></main>
+  const connecting = form === 'connect' && <ConnectDialog fromLocal={source === 'local'} onClose={() => setForm(null)} onConnected={() => { setForm(null); refresh() }} />
+  if (!store) {
+    return (
+      <main>
+        <div className="loading">
+          <p role="status">{error || 'Cargando tus postulaciones…'}</p>
+          {error && <button onClick={() => setForm('connect')}>Revisar la conexión con GitHub</button>}
+        </div>
+        {connecting}
+      </main>
+    )
+  }
 
   const stat = (label: string, value: string | number, hint?: string) => (
     <div><dt>{label}</dt><dd>{value}{hint && <small>{hint}</small>}</dd></div>
@@ -71,12 +83,23 @@ export function App() {
     <main>
       <header className="top">
         <h1>Applymatic</h1>
-        {!readOnly && <button className="primary" onClick={() => setForm('new')}>Nueva postulación</button>}
+        <button className="primary" onClick={() => setForm('new')}>Nueva postulación</button>
       </header>
-      {error && <p className="notice" role="alert">{error}</p>}
+      {source === 'demo' && (
+        <div className="demo">
+          <p><strong>Estás viendo una demo con datos ficticios.</strong> Podés probar todo: los cambios se borran al recargar.</p>
+          <button onClick={() => setForm('connect')}>Usar con mis datos</button>
+        </div>
+      )}
+      {error && (
+        <div className="notice" role="alert">
+          <p>{error}</p>
+          {source === 'github' && <button onClick={() => setForm('connect')}>Revisar la conexión</button>}
+        </div>
+      )}
       {store.issues.length > 0 && (
         <div className="notice" role="alert">
-          <strong>Hay entradas con errores en data/applications.json. No se muestran hasta corregirlas:</strong>
+          <strong>Hay entradas con errores en applications.json. No se muestran hasta corregirlas:</strong>
           <ul>{store.issues.map((i) => <li key={i}>{i}</li>)}</ul>
         </div>
       )}
@@ -144,7 +167,7 @@ export function App() {
         {applications.length === 0 && (
           <div className="empty">
             <p>Todavía no registraste ninguna postulación.</p>
-            {!readOnly && <button className="primary" onClick={() => setForm('new')}>Registrar la primera</button>}
+            <button className="primary" onClick={() => setForm('new')}>Registrar la primera</button>
           </div>
         )}
         {applications.length > 0 && !list.length && <p className="empty">Ninguna postulación coincide con estos filtros.</p>}
@@ -168,11 +191,17 @@ export function App() {
           ))}
         </ul>
       </section>
-      {readOnly && <p className="muted">Esta es una copia publicada, en modo lectura.</p>}
+      <footer className="source muted">
+        {source === 'github' && <><span>Guardando en <a href={`https://github.com/${store.repo}`} target="_blank" rel="noreferrer">{store.repo}</a></span>
+          <button className="quiet" onClick={() => { disconnect(); setStore(null); setCountry(null); refresh() }}>Desconectar este dispositivo</button></>}
+        {source === 'local' && <><span>Guardando en esta computadora</span>
+          <button className="quiet" onClick={() => setForm('connect')}>Guardar en GitHub</button></>}
+      </footer>
 
       {open && form !== 'edit' && (
-        <ApplicationDetail key={open.id} application={open} readOnly={readOnly} onClose={() => setOpenId(null)} onEdit={() => setForm('edit')} onChanged={refresh} />
+        <ApplicationDetail key={open.id} application={open} keepsHistory={source === 'github'} onClose={() => setOpenId(null)} onEdit={() => setForm('edit')} onChanged={refresh} />
       )}
+      {connecting}
       {(form === 'new' || (form === 'edit' && open)) && (
         <ApplicationForm initial={form === 'edit' ? open : undefined} onClose={() => { setForm(null); refresh() }} onSaved={() => { setForm(null); refresh() }} />
       )}

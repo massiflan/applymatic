@@ -1,6 +1,13 @@
 # Guía para agentes de IA
 
-Applymatic registra postulaciones laborales. Los datos están en `data/applications.json`. Usá estos comandos en lugar de editar el archivo a mano: validan los datos, completan `id` e historial y evitan pisar cambios de la página.
+Applymatic registra postulaciones laborales. Este repo tiene el código, y puede ser público: nunca guardes datos personales acá.
+
+- Si la persona guarda sus datos en un repo privado de GitHub, trabajá en ese repo y seguí su `AGENTS.md` (sale de `data-guide.md`).
+- Si la usa con `npm start`, los datos están en `data/applications.json` y valen las instrucciones de abajo.
+
+## Datos locales
+
+ Usá estos comandos en lugar de editar el archivo a mano: validan los datos, completan `id` e historial y evitan pisar cambios de la página.
 
 ```sh
 node scripts/app.mjs list                   # todas las postulaciones, en JSON
