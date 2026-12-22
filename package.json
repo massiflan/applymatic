@@ -1,0 +1,36 @@
+{
+  "name": "applymatic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:lan": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "build:public": "tsc --noEmit && vite build --mode public",
+    "start": "npm run build && node server/index.mjs",
+    "start:lan": "npm run build && node server/index.mjs --lan",
+    "app": "node scripts/app.mjs",
+    "test": "node --test",
+    "generate:map": "node scripts/generate-map.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "world-atlas": "^2.0.2"
+  }
+}

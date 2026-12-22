@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.local
+.env*
+
+# Tus postulaciones son privadas: no se suben al repositorio.
+# Leé "Publicarla" en el README antes de cambiar esto.
+data/
