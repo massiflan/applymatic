@@ -3,9 +3,10 @@
 Tus postulaciones laborales en un mapa del mundo que se enciende a medida que te postulás.
 
 - Contadores: total, hoy, esta semana, en proceso, porcentaje de respuesta y países.
-- Mapa de puntos: cuantas más postulaciones tiene un país, más brilla. Tocalo para filtrar.
+- Mapa de puntos: cuantas más postulaciones tiene un país, más brilla. Tiene las fronteras marcadas y zoom por región. Tocá un país para filtrar.
+- Buscador: entiende términos relacionados. "QA" también trae testing y "BI" también trae Power BI. Los grupos están en `src/search.ts`.
 - Cada postulación guarda el link de la oferta, empresa, puesto, lugar, modalidad, zona horaria (UTC), sueldo, contacto, notas y la carta de presentación (texto o archivo).
-- Seguimiento manual: cambios de estado con fecha y nota, y próximos pasos.
+- Seguimiento manual: cambiá el estado desde la lista, o abrí la postulación para agregar fecha, nota y próximos pasos.
 - Sin cuentas propias ni base de datos: tus postulaciones se guardan en un repo privado tuyo.
 
 ## Usarla
@@ -46,3 +47,5 @@ npm run generate:map  # regenera src/map-dots.json
 ```
 
 Los límites de los países salen de [Natural Earth](https://www.naturalearthdata.com), mediante `world-atlas`.
+
+Las banderas usan la fuente [Twemoji Country Flags](https://github.com/talkjs/country-flag-emoji-polyfill), con gráficos de [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0), porque Windows no las dibuja.

@@ -3,7 +3,8 @@ import * as api from './api.ts'
 import { Dialog } from './Dialog.tsx'
 import { longDate, shortDate } from './format.ts'
 import { isoDay } from './metrics.ts'
-import { countryName, differenceLabel, localTime, utcLabel, zoneCity } from './places.ts'
+import { countryName, differenceLabel, flag, localTime, utcLabel, zoneCity } from './places.ts'
+import { StatusSelect } from './StatusSelect.tsx'
 import { MODE_LABEL, STATUS_LABEL, STATUSES, type Application, type Status } from './types.ts'
 
 interface Props {
@@ -54,9 +55,9 @@ export function ApplicationDetail({ application: a, keepsHistory, onClose, onEdi
       <p className="role">{a.role}</p>
       {a.url && <p><a href={a.url} target="_blank" rel="noreferrer">Abrir la oferta laboral</a></p>}
       <dl className="facts">
-        {row('Estado', STATUS_LABEL[a.status])}
+        {row('Estado', <StatusSelect application={a} onChanged={(next) => { setStatus(next); return onChanged() }} />)}
         {row('Fecha de postulación', a.appliedAt && longDate(a.appliedAt))}
-        {row('Lugar', [a.city, a.country && countryName(a.country)].filter(Boolean).join(', ') || 'Sin país')}
+        {row('Lugar', <>{a.country && <><span className="flag" aria-hidden="true">{flag(a.country)}</span> </>}{[a.city, a.country && countryName(a.country)].filter(Boolean).join(', ') || 'Sin país'}</>)}
         {row('Modalidad', a.workMode && MODE_LABEL[a.workMode])}
         {row('Zona horaria', a.timezone && <>{utcLabel(a.timezone)} ({zoneCity(a.timezone)})<br /><span className="muted">Ahora son las {localTime(a.timezone)}, {differenceLabel(a.timezone)}</span></>)}
         {row('Sueldo', a.salary)}

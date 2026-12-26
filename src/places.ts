@@ -2,6 +2,8 @@ import map from './map-dots.json' with { type: 'json' }
 
 const names = new Intl.DisplayNames(['es'], { type: 'region' })
 export const countryName = (code: string) => names.of(code) ?? code
+/** Bandera emoji: las dos letras del código como indicadores regionales. */
+export const flag = (code: string) => String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)))
 export const COUNTRIES = Object.keys(map.dots)
   .filter(Boolean)
   .map((code) => ({ code, name: countryName(code) }))

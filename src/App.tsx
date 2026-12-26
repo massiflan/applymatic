@@ -6,11 +6,11 @@ import { ConnectDialog } from './ConnectDialog.tsx'
 import { DailyChart, StatusChart } from './Charts.tsx'
 import { shortDate } from './format.ts'
 import { getMetrics, isoDay, isSent } from './metrics.ts'
-import { countryName, localTime, utcLabel } from './places.ts'
+import { countryName, flag, localTime, utcLabel } from './places.ts'
+import { matcher, parseQuery } from './search.ts'
+import { StatusSelect } from './StatusSelect.tsx'
 import { MODE_LABEL, STATUS_LABEL, STATUSES } from './types.ts'
 import { WorldMap } from './WorldMap.tsx'
-
-const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 export function App() {
   const [store, setStore] = useState<Store | null>(null)
@@ -49,17 +49,15 @@ export function App() {
   const day = isoDay(now)
   const m = useMemo(() => getMetrics(applications, new Date(`${day}T12:00:00`)), [applications, day])
   const list = useMemo(() => {
-    const words = plain(query).split(/\s+/).filter(Boolean)
     return applications
       .filter((a) => !country || (a.country === country && isSent(a)))
       .filter((a) => !status || a.status === status)
-      .filter((a) => {
-        const text = plain([a.company, a.role, a.city, a.country && countryName(a.country), a.source, a.notes].filter(Boolean).join(' '))
-        return words.every((w) => text.includes(w))
-      })
+      .filter(matcher(query))
       .sort((a, b) => (b.appliedAt ?? '9').localeCompare(a.appliedAt ?? '9') || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
   }, [applications, country, status, query])
   const toggleCountry = useCallback((code: string) => setCountry((c) => (c === code ? null : code)), [])
+  const searching = query.trim() !== ''
+  const related = parseQuery(query).terms.flatMap((group) => group.slice(1))
   const open = applications.find((a) => a.id === openId)
   const countries = [...m.byCountry].sort((a, b) => b[1] - a[1] || countryName(a[0]).localeCompare(countryName(b[0]), 'es'))
 
@@ -83,6 +81,9 @@ export function App() {
     <main>
       <header className="top">
         <h1>Applymatic</h1>
+        {applications.length > 0 && (
+          <input type="search" aria-label="Buscar postulaciones" placeholder="Buscar puesto, empresa o país" value={query} onChange={(e) => setQuery(e.target.value)} />
+        )}
         <button className="primary" onClick={() => setForm('new')}>Nueva postulación</button>
       </header>
       {source === 'demo' && (
@@ -104,6 +105,8 @@ export function App() {
         </div>
       )}
 
+      {/* Al buscar, los resultados quedan justo debajo del buscador. */}
+      {!searching && <>
       <section className="hero" aria-label="Resumen">
         <div className="total"><strong>{m.total}</strong><span>{m.total === 1 ? 'postulación enviada' : 'postulaciones enviadas'}</span></div>
         <dl className="stats">
@@ -120,7 +123,7 @@ export function App() {
         {countries.length > 0 ? (
           <div className="chips" role="group" aria-label="Filtrar por país">
             {countries.map(([code, count]) => (
-              <button key={code} aria-pressed={country === code} onClick={() => toggleCountry(code)}>{countryName(code)} <b>{count}</b></button>
+              <button key={code} aria-pressed={country === code} onClick={() => toggleCountry(code)}><span className="flag" aria-hidden="true">{flag(code)}</span> {countryName(code)} <b>{count}</b></button>
             ))}
             {m.withoutCountry > 0 && <span className="muted">{m.withoutCountry} sin país</span>}
           </div>
@@ -150,12 +153,18 @@ export function App() {
         </div>
       )}
 
+      </>}
+
       <section aria-labelledby="list-title">
         <div className="list-head">
-          <h2 id="list-title">Postulaciones{country && ` en ${countryName(country)}`}</h2>
+          <div>
+            <h2 id="list-title">{searching ? 'Resultados' : 'Postulaciones'}{country && ` en ${countryName(country)}`}</h2>
+            <p className="muted" role="status">
+              {searching && `${list.length} ${list.length === 1 ? 'postulación' : 'postulaciones'}${related.length ? `. También busca: ${related.slice(0, 6).join(', ')}${related.length > 6 ? '…' : ''}` : ''}`}
+            </p>
+          </div>
           {applications.length > 0 && (
             <div className="filters">
-              <input type="search" aria-label="Buscar" placeholder="Buscar empresa, puesto o país" value={query} onChange={(e) => setQuery(e.target.value)} />
               <select aria-label="Filtrar por estado" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="">Todos los estados</option>
                 {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
@@ -174,13 +183,13 @@ export function App() {
         <ul className="list">
           {list.map((a) => (
             <li key={a.id}>
-              <button className="open" onClick={() => setOpenId(a.id)}><strong>{a.company}</strong><span>{a.role}</span></button>
+              <button className="open" onClick={() => setOpenId(a.id)}><strong>{a.country && <><span className="flag" aria-hidden="true">{flag(a.country)}</span> </>}{a.company}</strong><span>{a.role}</span></button>
               <div className="where">
                 <span>{[a.city, a.country && countryName(a.country)].filter(Boolean).join(', ') || 'Sin país'}</span>
                 <span className="muted">{[a.workMode && MODE_LABEL[a.workMode], a.timezone && `${utcLabel(a.timezone, now)}, ${localTime(a.timezone, now)}`].filter(Boolean).join(' · ')}</span>
               </div>
               <div className="when">
-                <span className={`status ${a.status}`}>{STATUS_LABEL[a.status]}</span>
+                <StatusSelect application={a} onChanged={refresh} />
                 <span className="muted">{a.appliedAt ? shortDate(a.appliedAt) : 'Sin enviar'}</span>
               </div>
               <div className="links">

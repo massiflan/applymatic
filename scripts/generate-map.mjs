@@ -1,14 +1,14 @@
-// Genera src/map-dots.json: una grilla de puntos sobre tierra, agrupada por país (ISO 3166-1 alfa-2).
+// Genera src/map-dots.json: una grilla de puntos sobre tierra, agrupada por país (ISO 3166-1 alfa-2), y las fronteras.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { geoBounds, geoCentroid, geoContains, geoNaturalEarth1 } from 'd3-geo'
-import { feature } from 'topojson-client'
+import { feature, mesh } from 'topojson-client'
 import iso from 'i18n-iso-countries'
 
 const require = createRequire(import.meta.url)
 const topo = JSON.parse(readFileSync(require.resolve('world-atlas/countries-50m.json'), 'utf8'))
 const WIDTH = 1000
-const STEP = 6
+const STEP = 5
 const projection = geoNaturalEarth1().fitWidth(WIDTH, { type: 'Sphere' })
 
 const BY_NAME = { Kosovo: 'XK', Somaliland: 'SO', 'N. Cyprus': 'CY' }
@@ -71,6 +71,28 @@ for (const [code, lonLat] of small) {
   if (near[0]) put(near[0].key, code)
 }
 
+// Fronteras terrestres (las costas ya se leen por los puntos), simplificadas a TOLERANCE unidades del mapa.
+const TOLERANCE = 0.5
+const codeOf = (g) => BY_NAME[g.properties.name] ?? iso.numericToAlpha2(g.id ?? '') ?? ''
+function simplify(line) {
+  if (line.length < 3) return line
+  const [a, b] = [line[0], line.at(-1)]
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+  let far = 0
+  let max = 0
+  for (let i = 1; i < line.length - 1; i++) {
+    const [x, y] = line[i]
+    const d = length
+      ? Math.abs((b[0] - a[0]) * (a[1] - y) - (a[0] - x) * (b[1] - a[1])) / length
+      : Math.hypot(x - a[0], y - a[1])
+    if (d > max) [far, max] = [i, d]
+  }
+  return max <= TOLERANCE ? [a, b] : [...simplify(line.slice(0, far + 1)).slice(0, -1), ...simplify(line.slice(far))]
+}
+const borders = mesh(topo, topo.objects.countries, (a, b) => a !== b && codeOf(a) !== codeOf(b)).coordinates
+  .map((line) => `M${simplify(line.map((p) => projection(p))).map((p) => p.map((n) => Number(n.toFixed(1))).join(' ')).join('L')}`)
+  .join('')
+
 const dots = {}
 let maxY = 0
 for (const [key, code] of cells) {
@@ -80,6 +102,6 @@ for (const [key, code] of cells) {
 }
 const sorted = Object.fromEntries(Object.entries(dots).sort(([a], [b]) => a.localeCompare(b)))
 writeFileSync(new URL('../src/map-dots.json', import.meta.url),
-  JSON.stringify({ step: STEP, cols: Math.ceil(WIDTH / STEP), rows: maxY + 1, dots: sorted }))
+  JSON.stringify({ step: STEP, cols: Math.ceil(WIDTH / STEP), rows: maxY + 1, borders, dots: sorted }))
 const missing = Object.keys(iso.getAlpha2Codes()).filter((c) => !dots[c])
 console.log(`${cells.size} puntos, ${Object.keys(dots).length} países. Sin punto: ${missing.join(' ')}`)

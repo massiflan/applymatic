@@ -10,7 +10,7 @@ const PLACES: [string | null, string | null, string | null, number][] = [
   ['MX', 'Ciudad de México', 'America/Mexico_City', 2], ['DE', 'Berlín', 'Europe/Berlin', 2], ['CA', 'Toronto', 'America/Toronto', 1],
   ['AU', 'Sídney', 'Australia/Sydney', 1], ['JP', 'Tokio', 'Asia/Tokyo', 1], [null, null, null, 2],
 ]
-const ROLES = ['Desarrollo frontend', 'Soporte técnico', 'Análisis de datos', 'Diseño de producto', 'QA']
+const ROLES = ['Desarrollo frontend', 'Soporte técnico', 'Analista Power BI', 'Diseño de producto', 'QA Engineer', 'Desarrollo backend', 'Tester de software', 'Business Intelligence Analyst']
 const STATES: Status[] = ['applied', 'applied', 'interview', 'applied', 'rejected', 'applied', 'screening', 'applied', 'offer', 'withdrawn', 'applied']
 
 function sample() {
