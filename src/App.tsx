@@ -81,9 +81,6 @@ export function App() {
     <main>
       <header className="top">
         <h1>Applymatic</h1>
-        {applications.length > 0 && (
-          <input type="search" aria-label="Buscar postulaciones" placeholder="Buscar puesto, empresa o país" value={query} onChange={(e) => setQuery(e.target.value)} />
-        )}
         <button className="primary" onClick={() => setForm('new')}>Nueva postulación</button>
       </header>
       {source === 'demo' && (
@@ -105,8 +102,6 @@ export function App() {
         </div>
       )}
 
-      {/* Al buscar, los resultados quedan justo debajo del buscador. */}
-      {!searching && <>
       <section className="hero" aria-label="Resumen">
         <div className="total"><strong>{m.total}</strong><span>{m.total === 1 ? 'postulación enviada' : 'postulaciones enviadas'}</span></div>
         <dl className="stats">
@@ -153,16 +148,10 @@ export function App() {
         </div>
       )}
 
-      </>}
-
-      <section aria-labelledby="list-title">
+      <section aria-labelledby="list-title" className={searching ? 'searching' : undefined}>
         <div className="list-head">
-          <div>
-            <h2 id="list-title">{searching ? 'Resultados' : 'Postulaciones'}{country && ` en ${countryName(country)}`}</h2>
-            <p className="muted" role="status">
-              {searching && `${list.length} ${list.length === 1 ? 'postulación' : 'postulaciones'}${related.length ? `. También busca: ${related.slice(0, 6).join(', ')}${related.length > 6 ? '…' : ''}` : ''}`}
-            </p>
-          </div>
+          <h2 id="list-title" className="sr-only">Postulaciones</h2>
+          {applications.length > 0 && <input type="search" aria-label="Buscar postulaciones" placeholder="Buscar puesto, empresa o país" value={query} onChange={(e) => setQuery(e.target.value)} />}
           {applications.length > 0 && (
             <div className="filters">
               <select aria-label="Filtrar por estado" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -173,6 +162,9 @@ export function App() {
             </div>
           )}
         </div>
+        <p className="muted found" role="status">
+          {(searching || country) && `${list.length} ${list.length === 1 ? 'postulación' : 'postulaciones'}${country ? ` en ${countryName(country)}` : ''}${related.length ? `. También busca: ${related.slice(0, 6).join(', ')}${related.length > 6 ? '…' : ''}` : ''}`}
+        </p>
         {applications.length === 0 && (
           <div className="empty">
             <p>Todavía no registraste ninguna postulación.</p>

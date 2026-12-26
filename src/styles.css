@@ -48,7 +48,6 @@ label { display: grid; gap: 4px; align-content: start; font-size: .875rem; color
 label > :is(input, select, textarea) { font-size: 1rem; color: var(--ink); }
 
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; min-height: 44px; }
-.top input { flex: 1; max-width: 560px; background: var(--raised); }
 .loading { padding: 30vh 0; text-align: center; color: var(--muted); }
 .notice { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--danger); border-radius: 8px; overflow-wrap: anywhere; }
 .error { color: var(--danger); margin-top: 12px; }
@@ -110,6 +109,11 @@ label > :is(input, select, textarea) { font-size: 1rem; color: var(--ink); }
 .steps time { font-size: .8125rem; color: var(--light); }
 
 .list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 48px; padding-bottom: 16px; }
+.list-head input { flex: 1 1 300px; max-width: 560px; background: var(--raised); }
+.found:not(:empty) { padding-bottom: 16px; }
+/* Con pocos resultados la página se acorta: sin esto, el buscador se movería mientras escribís. */
+.searching { min-height: 100dvh; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .filters select { width: 190px; }
 .list li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) 150px 90px; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -145,7 +149,6 @@ dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; align
 
 @media (max-width: 700px) {
   main { padding-top: 12px; }
-  .top input { order: 1; flex: 1 0 100%; max-width: none; }
   .hero { margin-top: 16px; }
   .stats { width: 100%; display: grid; grid-template-columns: repeat(3, auto); gap: 14px 20px; }
   .stats dd { font-size: 1.5rem; } .stats small { display: block; margin: 0; }
@@ -153,6 +156,7 @@ dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; align
   .map.zoomed svg { aspect-ratio: 1; }
   .regions { margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
   .borders { stroke-width: .6px; } .borders.casing { stroke-width: 1.6px; }
+  .list-head input { flex-basis: 100%; max-width: none; }
   .filters, .filters select { width: 100%; }
   .list li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
   .list .open { grid-column: 1; } .list .when { grid-column: 2; grid-row: 1; justify-items: end; }
